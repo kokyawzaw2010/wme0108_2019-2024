@@ -258,6 +258,134 @@
       font-size: 0.92em;
       color: #4b5563;
     }
+
+    .summary-trigger-btn {
+      background: #10b981;
+      color: #ffffff;
+      border: 1px solid #34d399;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 0.88em;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .summary-trigger-btn:hover {
+      background: #059669;
+    }
+    .tab-btn.completed {
+      border-color: #22c55e;
+      box-shadow: inset 0 -3px 0 #22c55e;
+    }
+    .tab-btn.partial {
+      border-color: #f59e0b;
+      box-shadow: inset 0 -3px 0 #f59e0b;
+    }
+    .summary-card {
+      background: #ffffff;
+      border: 2px solid #2563eb;
+      border-radius: 14px;
+      padding: 24px 26px;
+      margin-top: 26px;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12);
+    }
+    .summary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .summary-header h2 {
+      margin: 0;
+      border: none;
+      padding: 0;
+      color: #1e3a8a;
+      font-size: 1.25em;
+    }
+    .score-pill {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1.5px solid #93c5fd;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-weight: 800;
+      font-size: 1.05em;
+    }
+    .student-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .student-row input {
+      flex: 1;
+      min-width: 210px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #94a3b8;
+      font-size: 0.98em;
+    }
+    .q-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .q-stat {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 0.86em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .q-stat:hover {
+      background: #f1f5f9;
+    }
+    .q-stat.done {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #166534;
+      font-weight: 700;
+    }
+    .q-stat.in-progress {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+      font-weight: 600;
+    }
+    .code-box {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92em;
+      word-break: break-all;
+      line-height: 1.5;
+      border: 1px solid #334155;
+      margin-top: 10px;
+    }
+    .code-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      align-items: center;
+    }
+    .copy-msg {
+      font-size: 0.9em;
+      font-weight: 600;
+      color: #16a34a;
+    }
+
   </style>
 </head>
 <body>
@@ -270,6 +398,7 @@
           <button type="button" class="nav-arrow" id="prev_q_btn" disabled>&larr; Prev</button>
           <span id="q_counter" style="font-size:0.88em; color:#cbd5e1; font-weight:600;">1 / 15</span>
           <button type="button" class="nav-arrow" id="next_q_btn">Next &rarr;</button>
+          <button type="button" class="summary-trigger-btn" id="jump_summary_btn">Score &amp; Code (<span id="header_score_badge">0%</span>)</button>
         </div>
       </div>
       <nav class="tab-bar" id="tab_bar">
@@ -2421,6 +2550,32 @@
   </div>
         </section>
         
+
+    <section class="summary-card" id="score_summary_section">
+      <div class="summary-header">
+        <h2>Assignment Score Summary &amp; Completion Code</h2>
+        <div class="score-pill" id="overall_score_pill">0 / 0 Steps Correct (0%)</div>
+      </div>
+      <p class="note" style="margin-top:0;">
+        Enter your name, complete the questions above (clicking <strong>Check All Steps</strong> / <strong>Check Answer</strong> in each part), and copy your Completion Code to submit in Google Classroom.
+      </p>
+      <div class="student-row">
+        <label for="student_name_input" style="font-weight:700; color:#1e293b;">Student Name:</label>
+        <input type="text" id="student_name_input" placeholder="Enter your full name (e.g. Aung Aung)" />
+        <button type="button" id="refresh_summary_btn" style="background:#2563eb; color:#fff; border:none; border-radius:8px; padding:9px 15px; font-weight:600; cursor:pointer;">Update Score &amp; Code</button>
+      </div>
+
+      <div class="q-grid" id="question_breakdown_grid"></div>
+
+      <div>
+        <div style="font-weight:700; color:#1e293b; font-size:0.95em;">Completion Code (Paste into Google Classroom private comment or Google Form):</div>
+        <div class="code-box" id="completion_code_display">WME01-08 | Name: Anonymous | Score: 0/0 (0%) | QDone: 0/15 | Code: --</div>
+        <div class="code-actions">
+          <button type="button" id="copy_code_btn" style="background:#059669; color:#fff; border:none; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer;">Copy Completion Code</button>
+          <span class="copy-msg" id="copy_status_msg"></span>
+        </div>
+      </div>
+    </section>
   </main>
 
 </body>
@@ -2628,7 +2783,7 @@
   setupSectionCheck(2, "q2_check_part_b", "q2_fb_part_b");
 
   ["a", "b"].forEach((key) => {
-    document.getElementById(`q2_hint_btn_${key}`).addEventListener("click", () => {
+    document.getElementById(`q2_hint_btn_${key}`)?.addEventListener("click", () => {
       const box = document.getElementById(`q2_hint_${key}`);
       box.style.display = box.style.display === "block" ? "none" : "block";
     });
@@ -3640,5 +3795,183 @@
   setupSectionCheck("q15_sec_b", "q15_check_b", "q15_fb_b");
     })();
     
+
+  // === Score Summary, LocalStorage Persistence & Completion Code Generator ===
+  const STORAGE_KEY = "wme01_08_student_progress_v1";
+  const SELECT_ANSWERS = {
+    q1_ans_b: "rigid",
+    q3_ans_b: "rigid",
+    q8_ans_c: "single_point"
+  };
+
+  function computeChecksum(str) {
+    let h1 = 0xdeadbeef ^ str.length;
+    let h2 = 0x41c6ce57 ^ str.length;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    const val = 4294967296 * (2097151 & h2) + (h1 >>> 0);
+    return val.toString(36).toUpperCase().padStart(8, "0").slice(0, 8);
+  }
+
+  function updateScoreSummary() {
+    let totalItems = 0;
+    let totalCorrect = 0;
+    let completedQuestions = 0;
+    const gridEl = document.getElementById("question_breakdown_grid");
+    gridEl.innerHTML = "";
+
+    const perQStats = [];
+
+    panels.forEach((panel, idx) => {
+      const qNum = idx + 1;
+      const codeLabel = tabButtons[idx]?.querySelector(".q-code")?.textContent?.trim() || `Q${qNum}`;
+      const blanks = Array.from(panel.querySelectorAll("math-field.blank"));
+      const selects = Array.from(panel.querySelectorAll("select"));
+
+      let qTotal = blanks.length + selects.length;
+      let qCorrect = 0;
+
+      blanks.forEach((b) => {
+        if (b.classList.contains("correct-box")) qCorrect++;
+      });
+
+      selects.forEach((sel) => {
+        const expected = SELECT_ANSWERS[sel.id];
+        const fb = panel.querySelector(".feedback[id$='_fb_b'], .feedback[id$='_fb_c']");
+        if (expected && sel.value === expected && fb && fb.classList.contains("correct")) {
+          qCorrect++;
+        }
+      });
+
+      totalItems += qTotal;
+      totalCorrect += qCorrect;
+      if (qTotal > 0 && qCorrect === qTotal) completedQuestions++;
+
+      perQStats.push(`${qNum}:${qCorrect}/${qTotal}`);
+
+      // Update top tab indicator
+      const tabBtn = tabButtons[idx];
+      if (tabBtn) {
+        tabBtn.classList.remove("completed", "partial");
+        if (qTotal > 0 && qCorrect === qTotal) {
+          tabBtn.classList.add("completed");
+        } else if (qCorrect > 0) {
+          tabBtn.classList.add("partial");
+        }
+      }
+
+      // Build grid item
+      const itemDiv = document.createElement("div");
+      itemDiv.className = "q-stat" + (qCorrect === qTotal && qTotal > 0 ? " done" : (qCorrect > 0 ? " in-progress" : ""));
+      itemDiv.innerHTML = `<span><strong>Q${String(qNum).padStart(2, "0")}</strong> (${codeLabel.replace("WME01/", "")})</span><span>${qCorrect}/${qTotal}</span>`;
+      itemDiv.title = "Click to jump to this question";
+      itemDiv.addEventListener("click", () => showQuestion(idx));
+      gridEl.appendChild(itemDiv);
+    });
+
+    const pct = totalItems > 0 ? Math.round((totalCorrect / totalItems) * 100) : 0;
+    document.getElementById("overall_score_pill").textContent = `${totalCorrect} / ${totalItems} Steps Correct (${pct}%)`;
+    document.getElementById("header_score_badge").textContent = `${pct}%`;
+
+    const rawName = (document.getElementById("student_name_input").value || "").trim();
+    const safeName = rawName ? rawName.replace(/[|\n\r]/g, " ") : "Student";
+    const now = new Date();
+    const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+    const payload = `${safeName}|${totalCorrect}/${totalItems}|${pct}%|${completedQuestions}/15|${perQStats.join(",")}|${stamp}`;
+    const sig = computeChecksum("WME01_08_SECRET_SALT::" + payload);
+
+    const codeText = `WME01-08 | Name: ${safeName} | Score: ${totalCorrect}/${totalItems} (${pct}%) | Mastered: ${completedQuestions}/15 Qs | Time: ${stamp} | Verify: ${sig}`;
+    document.getElementById("completion_code_display").textContent = codeText;
+
+    saveProgressToStorage();
+  }
+
+  function saveProgressToStorage() {
+    try {
+      const data = {
+        name: document.getElementById("student_name_input").value || "",
+        blanks: Array.from(document.querySelectorAll("math-field.blank")).map((b) => ({
+          val: b.value || "",
+          status: b.classList.contains("correct-box") ? "ok" : (b.classList.contains("wrong-box") ? "err" : "")
+        })),
+        selects: Object.keys(SELECT_ANSWERS).reduce((acc, id) => {
+          const el = document.getElementById(id);
+          if (el) acc[id] = el.value;
+          return acc;
+        }, {})
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      // Ignore storage errors in restricted contexts
+    }
+  }
+
+  function loadProgressFromStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (data.name) {
+        document.getElementById("student_name_input").value = data.name;
+      }
+      const blanks = Array.from(document.querySelectorAll("math-field.blank"));
+      if (Array.isArray(data.blanks)) {
+        data.blanks.forEach((item, i) => {
+          if (blanks[i] && item.val) {
+            blanks[i].value = item.val;
+            if (item.status === "ok") blanks[i].classList.add("correct-box");
+            if (item.status === "err") blanks[i].classList.add("wrong-box");
+          }
+        });
+      }
+      if (data.selects) {
+        Object.entries(data.selects).forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (el && val) el.value = val;
+        });
+      }
+    } catch (e) {
+      // Ignore parse/storage errors
+    }
+  }
+
+  // Trigger summary update whenever any Check button is clicked or name changes
+  document.querySelectorAll(".card button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setTimeout(updateScoreSummary, 30);
+    });
+  });
+
+  document.getElementById("student_name_input").addEventListener("input", updateScoreSummary);
+  document.getElementById("refresh_summary_btn").addEventListener("click", updateScoreSummary);
+
+  document.getElementById("jump_summary_btn").addEventListener("click", () => {
+    updateScoreSummary();
+    document.getElementById("score_summary_section").scrollIntoView({ behavior: "smooth" });
+  });
+
+  document.getElementById("copy_code_btn").addEventListener("click", async () => {
+    updateScoreSummary();
+    const text = document.getElementById("completion_code_display").textContent;
+    const statusEl = document.getElementById("copy_status_msg");
+    try {
+      await navigator.clipboard.writeText(text);
+      statusEl.textContent = "Copied to clipboard! Paste it into Google Classroom.";
+    } catch (e) {
+      statusEl.textContent = "Select and copy the code box above manually.";
+    }
+    setTimeout(() => { statusEl.textContent = ""; }, 4000);
+  });
+
+  // Restore saved progress on load and initialize summary
+  loadProgressFromStorage();
+  updateScoreSummary();
+
 </script>
 </html>
